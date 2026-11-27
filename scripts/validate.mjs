@@ -170,7 +170,7 @@ if (online) {
     walk(join(tmp, 'package', 'dist'));
     const mcpSkill = skillText['crossly-mcp-server'] ?? '';
     const quoted = new Set([...mcpSkill.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((m) => m[1]));
-    const notTools = new Set(['user_config']);
+    const notTools = new Set(['user_config', 'needs_fulfillment', 'insufficient_scope']); // backticked words that are not tool names
     for (const q of quoted) if (!notTools.has(q) && !names.has(q)) err('skills/crossly-mcp-server/SKILL.md', `\`${q}\` is not a tool in the published @crossly/mcp`);
     console.log(`checked against ${names.size} @crossly/mcp tools`);
   } finally {
@@ -184,4 +184,4 @@ if (errors.length) {
   console.error(`\n${errors.length} problem(s).`);
   process.exit(1);
 }
-console.log(`OK: marketplace, plugin manifest and ${skills.length} skills are valid${online ? ' (endpoints and MCP tools checked online)' : ''}.`);
+console.log(`OK: marketplace, plugin manifest and ${skills.length} skills are valid${online ? ' (checked online)' : ''}.`);
