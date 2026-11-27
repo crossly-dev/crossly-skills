@@ -1,0 +1,31 @@
+{
+  "name": "crossly-api",
+  "displayName": "Crossly API",
+  "version": "0.1.0",
+  "description": "Agent Skills that teach Claude to integrate the Crossly API (crossly.net), the multi-marketplace crossposting platform for resellers, grounded in the public OpenAPI specs, @crossly/sdk and @crossly/mcp.",
+  "author": {
+    "name": "Crossly",
+    "url": "https://crossly.net"
+  },
+  "homepage": "https://crossly.net/docs",
+  "repository": "https://github.com/crossly-dev/crossly-skills",
+  "license": "MIT",
+  "keywords": ["crossly", "reselling", "crossposting", "marketplace", "ebay", "poshmark", "mercari", "depop", "webhooks", "mcp"],
+  "mcpServers": {
+    "crossly": {
+      "command": "npx",
+      "args": ["-y", "@crossly/mcp"],
+      "env": {
+        "CROSSLY_PAT": "${user_config.pat}"
+      }
+    }
+  },
+  "userConfig": {
+    "pat": {
+      "type": "string",
+      "title": "Crossly personal access token",
+      "description": "A seller personal access token (crossly_pat_live_… from Settings → API & webhooks, or crossly_pat_test_… from sandbox.crossly.net). Passed to the @crossly/mcp server as CROSSLY_PAT. Grant only the scopes the agent needs.",
+      "sensitive": true
+    }
+  }
+}
