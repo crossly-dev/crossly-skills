@@ -19,4 +19,4 @@ jobs:
       - name: Manifests, frontmatter, endpoints and MCP tool names
         run: node scripts/validate.mjs --online
       - name: claude plugin validate (official validator)
-        run: npx -y @anthropic-ai/claude-code plugin validate .
+        run: npx -y @anthropic-ai/claude-code plugin validate . --strict
