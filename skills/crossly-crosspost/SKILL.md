@@ -25,7 +25,6 @@ const crossly = createClient({ pat: process.env.CROSSLY_PAT! });
 
 const item = await crossly.inventory.create({            // POST /v1/inventory
   defaultTitle: "Vintage Levi's 501s, dark wash",
-  defaultPrice: 48,                                       // dollars
   brand: "Levi's",
   size: '32x32',
   condition: 'good',
