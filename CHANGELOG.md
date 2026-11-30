@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-29
+
+### Added
+
+- 26 new skills, for 33 in total: `crossly-api-conventions`, `crossly-inventory`, `crossly-bulk-operations`, `crossly-imports-sync`, `crossly-catalog-lookup`, `crossly-ai-listing-tools`, `crossly-listing-overrides`, `crossly-marketplace-connections` (with a per-platform reference in `platforms.md`), `crossly-pricing-offers`, `crossly-inbox-messages`, `crossly-shipping-labels`, `crossly-returns-refunds`, `crossly-analytics-profit`, `crossly-payouts-billing`, `crossly-workflows`, `crossly-activity-log`, `crossly-storefront-shop`, `crossly-customers-integrations`, `crossly-wholesale`, `crossly-ads`, `crossly-team-stores`, `crossly-oauth-apps`, `crossly-sandbox-testing`, `crossly-cli`, `crossly-buyer-api`, `crossly-buyer-shopping-agent`.
+- `scripts/validate.mjs` rejects descriptions a strict YAML parser would misread (": " or " #"), which made the skills CLI skip a skill.
+- README: install with `npx skills add crossly-dev/crossly-skills` (skills.sh) or the Claude Code plugin marketplace; skills grouped by area.
+
+### Changed
+
+- `crossly-api-setup`: the SDKs now accept Atlas OAuth access tokens (JWTs) (`@crossly/sdk` 0.3.0, `@crossly/buyer-sdk` 0.2.0); `totalPages` (not `pages`); the full rate-limit ladder; every scope a third-party app can never request; `X-Storefront-Id` / `storefrontId`; Python clients install from GitHub until they are on PyPI; `buyer:checkout:write` is the one buyer scope that completes a purchase.
+- `crossly-crosspost`: every platform id the API accepts, image caps from the integrations, the `listing.published` / `listing.publish_failed` webhooks, a polling loop that also ends when a publish creates no platform row, and corrected warning vs refusal codes.
+- `crossly-orders-sales`: verified query parameters, statuses and fields (buyer name and phone live inside `buyerAddress`), order sub-resources, `bulk-mark-shipped`, and the `fulfillment:write` / `orders:write` / `orders:refund` split.
+- `crossly-webhooks`: `rotate-secret`, re-enabling with `PATCH`, chat destination kinds, the event catalog endpoint and the SSE stream; the catalog has over 260 events.
+- `crossly-automation-recipes`: rules endpoints (import and validate-recipe included) are deprecated since 2026-11-27 and work until 2027-03-01; points to `crossly-workflows`.
+- `crossly-mcp-server`: `@crossly/mcp` 0.3.0, JWT tokens and `CROSSLY_STOREFRONT_ID`.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

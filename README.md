@@ -1,37 +1,100 @@
-# Crossly skills for Claude Code
+# Crossly Agent Skills
 
 [![ci](https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml) [![release](https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml/badge.svg)](https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Agent Skills that teach [Claude Code](https://claude.com/claude-code) how to build on **[Crossly](https://crossly.net)**, the multi-marketplace crossposting platform for resellers: list once, sell on Poshmark, eBay, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and more.
+Agent Skills that teach Claude Code, Cursor, Codex, Gemini CLI and any other [Agent Skills](https://www.skills.sh/crossly-dev/crossly-skills) client how to build on and operate **[Crossly](https://crossly.net)**, the multi-marketplace crosslisting platform for resellers: list once, sell on Poshmark, eBay, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and dozens more.
 
-This repository is both a Claude Code **plugin marketplace** and the plugin it lists. Each skill loads by itself when you ask Claude to work on Crossly, and every endpoint, SDK call, scope and event name in it comes from the public OpenAPI specs, `@crossly/sdk` and `@crossly/mcp`. CI re-checks the paths and tool names against the live API every week.
+33 focused skills cover the public API end to end: inventory, crossposting, bulk jobs, imports, pricing and offers, the inbox, orders, shipping labels, returns, analytics and net profit, marketplace connections with a per-platform reference, workflows, teams and stores, OAuth apps, the sandbox, the CLI and MCP server, and the buyer API for shopping agents. Every endpoint, SDK call, scope and event name comes from the public OpenAPI specs, `@crossly/sdk`, `@crossly/mcp` and the API's own validation rules. CI re-checks every `/v1/...` path and MCP tool name against the live API every week.
+
+New to Crossly? [Create an account](https://crossly.net/register), then mint a personal access token under Settings → API & webhooks. Full documentation: [crossly.net/docs](https://crossly.net/docs).
 
 ## Install
+
+Any Agent Skills client ([skills.sh](https://www.skills.sh/crossly-dev/crossly-skills)):
+
+```bash
+npx skills add crossly-dev/crossly-skills
+```
+
+Claude Code, as a plugin from this repository's marketplace (it also wires the Crossly MCP server):
 
 ```
 /plugin marketplace add crossly-dev/crossly-skills
 /plugin install crossly-api@crossly
 ```
 
-Then describe what you want ("crosspost this item to Poshmark and eBay", "verify Crossly webhooks in this Express app", "put my Crossly listings on my Squarespace site") and the matching skill fires.
+Then describe what you want ("crosspost this item to Poshmark and eBay", "verify Crossly webhooks in this Express app", "buy the cheapest label for every unshipped order", "why did my Mercari delist fail?") and the matching skill loads.
 
 When you enable the plugin, Claude Code asks for a **Crossly personal access token** (`pat`). It is stored in your system's secure storage and handed to the bundled MCP server as `CROSSLY_PAT`, so Claude can also act on your store directly. Mint it under Settings → API & webhooks with only the scopes you want the agent to have. Leave it empty if you only want the skills; the MCP server then won't start.
 
 ## Skills
 
+**Start here**
+
 | Skill | What it does |
 |---|---|
-| **crossly-api-setup** | Choose the seller API or the buyer API, the client (`@crossly/sdk`, `@crossly/buyer-sdk`, Python `crossly`, HTTP) and the credential (`crossly_pat_…`, OAuth access token, `crossly_pk_…`); base URLs and the sandbox, scopes, the OAuth + PKCE flow, pagination, the error envelope and `correlationId`, idempotency keys, rate limits and `Retry-After`, money units. |
-| **crossly-crosspost** | `POST /v1/listings` with `platforms` and `data`, reading `jobs`, `skipped` and `warnings`, polling `platformListings` until each platform is live or failed, then `PATCH` / `DELETE` and the bulk endpoints. Package-weight rules per marketplace. |
-| **crossly-orders-sales** | `GET /v1/orders` (with `updatedSince`) and `GET /v1/sales`, line items, addresses and money fields, submitting tracking, and the order webhooks that replace polling. |
-| **crossly-webhooks** | `Crossly-Signature: t=…,v1=…` verification on the raw body, constant-time, 300 s tolerance; `verifyWebhook` in TypeScript and Python, a hand-rolled verifier, registering and testing endpoints, retries and deduplication. |
-| **crossly-embed-storefront** | `@crossly/embed` custom elements with a `crossly_pk_…` publishable key: minting and origin-locking the key, attributes, styling, events. |
-| **crossly-automation-recipes** | Write a recipe against `https://crossly.net/schemas/automation-recipe-v1.json`, validate it offline and against the live catalog, import it paused. |
-| **crossly-mcp-server** | Set up `@crossly/mcp` in any MCP client, pick scopes, and use its tools safely (idempotency keys, confirming money-moving actions). |
+| **crossly-api-setup** | Seller vs buyer API, the right client (`@crossly/sdk`, `@crossly/buyer-sdk`, Python, HTTP) and credential (`crossly_pat_…`, OAuth JWT, `crossly_pk_…`), base URLs, scopes, the first call. |
+| **crossly-api-conventions** | Page and cursor pagination, the error envelope and the common error codes, idempotency keys, per-plan rate limits, deprecation headers, money units. |
+| **crossly-sandbox-testing** | The sandbox environment, test tokens, simulated marketplaces, orders and failures, webhook test fires. |
+| **crossly-cli** | `@crossly/cli`: login, 2,900 generated commands, `crossly api <tool>`, publish/ship/import helpers, `--json`, `--dry-run`, exit codes. |
+| **crossly-mcp-server** | `@crossly/mcp` in any MCP client, least-privilege scopes, safe tool use. |
+
+**Catalog and listings**
+
+| Skill | What it does |
+|---|---|
+| **crossly-inventory** | Items, SKUs, variants, the quantity model across channels, channel caps and buffers, holds, units, cost basis. |
+| **crossly-crosspost** | `POST /v1/listings` to many marketplaces, reading `jobs`/`skipped`/`warnings`, waiting for each platform, edit, reprice, delist. |
+| **crossly-listing-overrides** | Per-platform overrides, field rules, policy presets, listing templates, SKU presets, eBay categories and item aspects. |
+| **crossly-bulk-operations** | Bulk create, update, delist, relist and crosspost; bulk inventory edits; product sets; bulk batches and verifying results. |
+| **crossly-imports-sync** | Import existing listings from marketplaces, CSV import/export, dedup and merge, continuous source-store sync. |
+| **crossly-catalog-lookup** | Barcode and style-code lookup, Magic List, category taxonomies, reference lists, grading, search. |
+| **crossly-ai-listing-tools** | Draft listings from photos, titles and descriptions, categorization and image tools on the seller's own AI key. |
+| **crossly-marketplace-connections** | Session vs OAuth connections, health, account slots, disconnects, plus a per-platform reference (track, photos, title limit, required fields, weight, offers). |
+
+**Selling and fulfilment**
+
+| Skill | What it does |
+|---|---|
+| **crossly-pricing-offers** | Price rules and repricing, sold comps, offers to likers and watchers, answering offers, auto-accept/decline rules. |
+| **crossly-inbox-messages** | The unified inbox, conversations and replies, canned responses, `inbox:*` vs `messages:*` scopes. |
+| **crossly-orders-sales** | Orders and sales across marketplaces, `updatedSince` sync, line items, addresses, money fields, tracking, order webhooks. |
+| **crossly-shipping-labels** | Rates, buying and voiding labels, marketplace labels vs Crossly Shipping, package weight and boxes, tracking, bulk ship. |
+| **crossly-returns-refunds** | Refund options, full and partial refunds, cancellations, returns, disputes and their webhooks. |
+| **crossly-analytics-profit** | KPIs, performance, inventory aging, net profit and COGS, bookkeeping, expenses, 1099-K, mileage, A/B experiments. |
+| **crossly-payouts-billing** | Payout balances and schedules, plan limits and billing, Crossly Funding, with confirm-before-money-moves rules. |
+
+**Automation, events and the store**
+
+| Skill | What it does |
+|---|---|
+| **crossly-workflows** | The workflow engine: node catalog, validate, import, activate, run, runs, approvals, webhook triggers. |
+| **crossly-automation-recipes** | The portable recipe JSON format, offline and online validation, paused import. |
+| **crossly-webhooks** | Register endpoints, verify `Crossly-Signature` on the raw body, retries, dedupe, secret rotation, chat destinations. |
+| **crossly-activity-log** | Search and export the Activity Log, outbound marketplace calls, email-detected events, detected-event rules. |
+| **crossly-storefront-shop** | The seller's Crossly storefront site, branding, discount codes, product feeds. |
+| **crossly-embed-storefront** | `@crossly/embed` custom elements and `crossly_pk_…` publishable keys for any website. |
+| **crossly-customers-integrations** | Cross-marketplace customers, CRM exports, notification and CRM integrations. |
+| **crossly-wholesale** | The B2B store: trade profile, catalogs and trade prices, buyers, groups, net terms, orders and invoices. |
+| **crossly-ads** | Sponsored Listings campaigns, Boost, marketplace ad programs, reports and ad billing. |
+
+**Teams and third-party apps**
+
+| Skill | What it does |
+|---|---|
+| **crossly-team-stores** | Multiple stores per account, `X-Storefront-Id`, team members, invitations and per-store permissions. |
+| **crossly-oauth-apps** | Build an app on Crossly: registration, allowed scopes, Atlas OAuth + PKCE, consent, token refresh, per-app webhooks, app-managed listings, review. |
+
+**Buyer API**
+
+| Skill | What it does |
+|---|---|
+| **crossly-buyer-api** | A shopper's app: buyer OAuth, `@crossly/buyer-sdk`, catalog search, cart, checkout and checkout controls, orders, feedback. |
+| **crossly-buyer-shopping-agent** | An AI shopping agent: agent sessions, saved-search monitors, offers to sellers, wishlists, follows, cashback, gift cards, `@crossly/buyer-mcp`. |
 
 ## Other agents
 
-Cursor, GitHub Copilot, Windsurf, Cline, Gemini CLI, Zed and Aider rule files with the same ground rules live in [crossly-dev/crossly-ai-rules](https://github.com/crossly-dev/crossly-ai-rules). Each skill folder also works on its own: drop it into `.claude/skills/`, or upload the zip from a [release](https://github.com/crossly-dev/crossly-skills/releases) to claude.ai.
+Cursor, GitHub Copilot, Windsurf, Cline, Gemini CLI, Zed and Aider rule files with the same ground rules live in [crossly-dev/crossly-ai-rules](https://github.com/crossly-dev/crossly-ai-rules); there is also a [Gemini CLI extension](https://github.com/crossly-dev/crossly-gemini) and a [Kiro power](https://github.com/crossly-dev/crossly-kiro). Each skill folder also works on its own: drop it into `.claude/skills/`, or upload the zip from a [release](https://github.com/crossly-dev/crossly-skills/releases) to claude.ai.
 
 ## Develop
 
@@ -52,6 +115,7 @@ gh attestation verify crossly-webhooks.zip --repo crossly-dev/crossly-skills
 
 ## Reference
 
+- Crossly: https://crossly.net · Sign up: https://crossly.net/register
 - Docs: https://crossly.net/docs
 - OpenAPI: https://crossly.net/openapi/seller.json · https://crossly.net/openapi/buyer.json
 - Playground (webhook signatures, token inspector, recipe validator): https://crossly-dev.github.io/crossly-playground/

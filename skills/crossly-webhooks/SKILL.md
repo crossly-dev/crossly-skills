@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
 Fastify: register the route with `config: { rawBody: true }` and pass `request.rawBody`.
 
-Python (`pip install crossly`):
+Python (the `crossly` client from https://github.com/crossly-dev/crossly-python, installed with `pip install "git+https://github.com/crossly-dev/crossly-python#subdirectory=seller"` until it is on PyPI):
 
 ```python
 from crossly.webhooks import verify_webhook, WebhookVerificationError
@@ -106,19 +106,22 @@ curl -X POST https://crossly.net/api/v1/webhooks \
   -d '{"url":"https://hooks.example.com/crossly","events":["sale.detected","order.created","order.shipped"],"description":"prod"}'
 ```
 
-- The response contains `secret` **once**. Store it in your secret manager; list responses omit it. Lost it: delete and recreate the webhook.
-- `events: []` subscribes to everything. HTTPS is required in production. Scopes: `webhooks:write` (create, delete, test), `webhooks:read` (list, deliveries).
+- The response contains `secret` **once**. Store it in your secret manager; list responses omit it. Lost or leaked it: `POST /v1/webhooks/{id}/rotate-secret` returns a new one and keeps the id, events and delivery history. Swap the new secret into the receiver right away: deliveries are signed with the new one from then on.
+- `events: []` subscribes to everything. `GET /v1/webhooks/events` lists every subscribable event (id, group, label, description, whether a workflow can start on it). HTTPS is required in production. Scopes: `webhooks:write` (create, edit, delete, test, rotate), `webhooks:read` (list, deliveries).
+- `kind` defaults to `json` (signed, this skill). Crossly can also post straight to chat tools: `slack`, `discord`, `teams`, `telegram`, `google_chat`, `mattermost`, `zapier` (`GET /v1/webhooks/types` lists each type's fields). `eventDelivery: false` makes a destination that only automation `notify.*` steps use.
+- `PATCH /v1/webhooks/{id}` edits name, description, events, `enabled` and destination fields (the kind never changes). Re-enabling resets the failure counter.
 - `POST /v1/webhooks/{id}/test` sends `test.ping`; with body `{ "event": "order.created" }` it sends a sample of that event marked `"test": true`.
-- `GET /v1/webhooks/{id}/deliveries?status=failed` lists 30 days of deliveries; `POST /v1/webhooks/{id}/deliveries/{deliveryId}/redeliver` resends one with a new delivery id and signature but the same event `id`.
+- `GET /v1/webhooks/{id}/deliveries?status=failed` (`pending`, `succeeded`, `failed`; `limit` up to 100) lists 30 days of deliveries with attempts, last HTTP status and error; `POST /v1/webhooks/{id}/deliveries/{deliveryId}/redeliver` resends one with a new delivery id and signature but the same event `id`.
 - Local development without a tunnel: `crossly dev --forward http://localhost:3000/webhooks` (`@crossly/cli`).
 - SDK: `crossly.webhooks.list()`, `create({ url, events })`, `delete(id)`, `test(id)`.
+- Without a public endpoint at all, `GET /v1/webhooks/stream` streams the account's events as server-sent events.
 
 ## Delivery semantics
 
-- Answer any 2xx within **10 seconds**; do the work after acknowledging (queue it). Non-2xx, connection errors and timeouts are retried: 5 attempts, backoff from 5 s doubling. After 10 consecutive failures the webhook is disabled and must be re-enabled by hand.
+- Answer any 2xx within **10 seconds**; do the work after acknowledging (queue it). Non-2xx, connection errors and timeouts are retried: 5 attempts, backoff from 5 s doubling. After 10 consecutive failures the webhook is disabled; fix the receiver, then `PATCH /v1/webhooks/{id}` with `{ "enabled": true }` and redeliver what it missed.
 - Delivery is at-least-once: **dedupe on the body `id`** (the event id, the same across retries and redeliveries), not on the delivery id.
 - An OAuth app's subscription only receives events its granted scopes cover (`order.*`, `refund.issued`, `return.*` need `orders:read`; `sale.*` needs `sales:read` or `orders:read`; `listing.*` needs `listings:read`; `message.*` needs `inbox:read`) and is deleted when the seller disconnects the app.
 
-Commonly used events: `sale.detected`, `order.created`, `order.address_available`, `order.shipped`, `order.delivered`, `order.cancelled`, `order.refunded`, `refund.issued`, `return.requested`, `return.resolved`, `listing.created`, `listing.price_changed`, `listing.delisted`, `inventory.quantity_changed`, `offer.received`, `offer.accepted`, `message.received`, `connection.disconnected`, `automation.failed`, plus `test.ping`. The full catalog (68 events) is at https://crossly.net/docs/api-webhooks.
+Commonly used events: `sale.detected`, `order.created`, `order.address_available`, `order.shipped`, `order.delivered`, `order.cancelled`, `order.refunded`, `refund.issued`, `return.requested`, `return.resolved`, `listing.created`, `listing.price_changed`, `listing.delisted`, `inventory.quantity_changed`, `offer.received`, `offer.accepted`, `message.received`, `connection.disconnected`, `automation.failed`, plus `test.ping`. The full catalog (over 260 events) is at https://crossly.net/docs/api-webhooks and `GET /v1/webhooks/events`.
 
 Money in these payloads follows the field names: `salePrice`, `platformFee`, `unitPrice` are dollars; `…Cents` fields are integer cents.

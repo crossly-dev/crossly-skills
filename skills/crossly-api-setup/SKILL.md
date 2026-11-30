@@ -14,7 +14,9 @@ Crossly has **two APIs on one host with two different principals**. Decide which
 | Spec | https://crossly.net/openapi/seller.json | https://crossly.net/openapi/buyer.json |
 | Credential | a personal access token, or an OAuth access token with seller scopes (`<domain>:<read\|write>`) | an OAuth access token with `buyer:*` scopes only. There is no buyer PAT |
 | TypeScript | `@crossly/sdk` | `@crossly/buyer-sdk` |
-| Python | `pip install crossly` | `pip install crossly-buyer` |
+| Python | `crossly` (seller) | `crossly-buyer` |
+
+The Python clients are generated from the specs and live at https://github.com/crossly-dev/crossly-python. They are not on PyPI yet: install from GitHub with `pip install "git+https://github.com/crossly-dev/crossly-python#subdirectory=seller"` (buyer: `subdirectory=buyer`); switch to `pip install crossly` / `crossly-buyer` once those names resolve.
 
 A seller token is refused by every buyer endpoint and the reverse, even for the same Crossly account. A 401 on a call that looks right usually means the other API's token.
 
@@ -38,7 +40,7 @@ From https://crossly.net/docs/api-authentication:
 
 The PAT's 8-hex prefix segment is safe to log; the secret segment never is. Read tokens from the environment (`CROSSLY_PAT`), never commit them, and never put a PAT or an OAuth token in frontend code: a browser only ever gets a `crossly_pk_…` key.
 
-**Token-prefix drift.** Older docs and the current SDK packages still describe `crossly_oat_…` OAuth tokens. The authentication page says those are no longer accepted and that OAuth access tokens are JWTs. `@crossly/sdk` 0.2.0 only accepts tokens starting `crossly_pat_`, `crossly_oat_` or `cbx_`, and `@crossly/buyer-sdk` 0.1.0 only `crossly_oat_`, checked in the constructor. With a JWT access token, call the API with `fetch` and `Authorization: Bearer <jwt>` instead of the SDK constructor.
+**OAuth token shapes.** OAuth access tokens from Atlas are JWTs (`eyJ…`). `@crossly/sdk` 0.3.0 accepts `crossly_pat_…`, a JWT access token, a legacy `crossly_oat_…` or a `cbx_…` token in the `pat` option; `@crossly/buyer-sdk` 0.2.0 accepts a JWT or a legacy `crossly_oat_…` and refuses `crossly_pat_…` on purpose. Upgrade older SDK versions: 0.2.0 / 0.1.0 refused JWTs in the constructor.
 
 ## First call
 
@@ -47,12 +49,14 @@ Seller, TypeScript (`npm install @crossly/sdk`):
 ```ts
 import { createClient, CrosslyAPIError } from '@crossly/sdk';
 
-const crossly = createClient({ pat: process.env.CROSSLY_PAT! }); // crossly_pat_…
+const crossly = createClient({ pat: process.env.CROSSLY_PAT! }); // crossly_pat_… or an OAuth JWT
 const me = await crossly.profile.me();      // GET /v1/me: who you are, the PAT's scopes, account state
 const page = await crossly.listings.list({ page: 1, limit: 100, status: 'active' });
 ```
 
-Seller, Python (`pip install crossly`):
+The SDK picks the base URL from the token (`_test_` → `https://sandbox.crossly.net/api`); override with `baseUrl`. On a multi-store account pass `storefrontId` to `createClient` (or per request) to send `X-Storefront-Id`; without it calls act on the default store (see **crossly-team-stores**).
+
+Seller, Python (installed as above):
 
 ```python
 import os
@@ -72,7 +76,7 @@ Plain HTTP:
 curl -sS https://crossly.net/api/v1/me -H "Authorization: Bearer $CROSSLY_PAT"
 ```
 
-Buyer, TypeScript (`npm install @crossly/buyer-sdk`): `createBuyerClient({ token })`, then `crossly.cart.get()`, `crossly.orders.list()`, `crossly.offers.make(…)`. It refuses a `crossly_pat_` token at construction on purpose. Buyer money is always integer cents (`amountCents`, `totalCents`), and no buyer endpoint completes a purchase: paying happens on Crossly with the person present.
+Buyer, TypeScript (`npm install @crossly/buyer-sdk`): `createBuyerClient({ token })`, then `crossly.cart.get()`, `crossly.orders.list()`, `crossly.offers.make(…)`. It refuses a `crossly_pat_` token at construction on purpose. Buyer money is always integer cents (`amountCents`, `totalCents`), and paying normally happens on Crossly with the shopper present. The one exception is `buyer:checkout:write`, which completes a purchase with a saved card only up to a spending limit the shopper sets on that key and only if they switch it on (see **crossly-buyer-api**).
 
 ## Scopes
 
@@ -83,7 +87,7 @@ Scopes are checked per endpoint. Use least privilege:
 - reporting: `sales:read`, `analytics:read`
 - webhooks: `webhooks:read`, `webhooks:write`
 
-`*` is only for your own whole-store agent. Third-party apps can never request `*`, `billing:write`, `payouts:write`, `funding:write`, `apps:read` or `apps:write`. The full list is at https://crossly.net/docs/api-scopes and `GET /v1/pat/scopes`.
+`*` is only for your own whole-store agent. Third-party apps can never request `*`, `billing:write`, `team:read`, `team:manage`, `payouts:write`, `funding:write`, `funding:approve`, `apps:read`, `apps:write` or the per-game key scopes, and the `world*`/`session:handoff` first-party scopes are reserved for Crossly's own apps. `inbox:*` covers messages **and** offers; `messages:*` covers messages only. The full list is at https://crossly.net/docs/api-scopes and `GET /v1/pat/scopes`.
 
 ## OAuth apps (third-party integrations)
 
@@ -94,16 +98,18 @@ Issuer `https://crossly.net/atlas`; discovery at `https://crossly.net/atlas/.wel
 3. Refresh with `grant_type=refresh_token`. Refresh tokens rotate: always store the new one, and never refresh the same token from two processes.
 4. Revoke at `https://crossly.net/atlas/oauth2/revoke`.
 
-Register apps under Settings → API & webhooks → OAuth apps.
+Register apps under Settings → API & webhooks → OAuth apps. Registration, consent, review, per-app webhooks and app-managed listings are in the **crossly-oauth-apps** skill.
 
 ## Responses you must handle
 
-- **Lists** return `{ data: [...], pagination: { page, limit, total?, pages? } }`. `page` is 1-based; `limit` defaults to 25 and is clamped to 100. `/v1/listings`, `/v1/orders`, `/v1/sales`, `/v1/inbox`, `/v1/customers` and `/v1/returns` omit `total` and `pages`: stop when `data.length < limit`.
+The full rules (both paging styles, every common error code, idempotency details, quotas, deprecation headers) are in **crossly-api-conventions**. The short version:
+
+- **Lists** return `{ data: [...], pagination: { page, limit, total?, totalPages? } }`. `page` is 1-based; `limit` defaults to 25, max 100. Many lists omit `total`: stop when `data.length < limit`. Newer lists page by `cursor` (`pagination.nextCursor`, `null` on the last page).
 - **Errors**: every 4xx and 5xx is `{ "error": { "code", "message", "details"? }, "correlationId"? }`. Branch on `error.code` (stable), show `message`, and log `correlationId` (quote it to Crossly support). The SDK throws `CrosslyAPIError` with `.status`, `.code` and `.details`.
 - **401 vs 403**: `401` (`missing_authorization`, `invalid_token`, `credential_environment_mismatch`) means fix the credential. `403 insufficient_scope` carries `error.required` and `error.have`: get a token with the missing scope instead of retrying. `503 atlas_unavailable` is not a verdict on the token: retry after a short wait.
-- **429** (`rate_limited` or `retry_storm`): wait at least `Retry-After` seconds. Failed requests and the 429 itself count against the quota. Every response carries `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset`. Writes per minute depend on the plan (Free 15 up to Scale 2,000); reads are 1,200 a minute. The SDK does not retry for you.
+- **429** (`rate_limited` or `retry_storm`): wait at least `Retry-After` seconds (the SDK error has `retryAfterSeconds`). Every response carries `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset`. Writes per minute per token depend on the plan (Free 15, Starter 60, Pro 240, Business 1,000, Scale 2,000); reads are 1,200 a minute. The SDK does not retry for you.
 - **402** (`plan_limit_reached`, `overage_consent_required`): nothing was written; tell the seller.
-- **Idempotency**: send `Idempotency-Key: <uuid>` on every POST or PATCH you might retry (SDK: `{ idempotencyKey }` as the last argument). The first response is replayed for 24 h with `Idempotent-Replayed: true`; the same key with a different body is `422 idempotency_key_reused`.
+- **Idempotency**: send `Idempotency-Key: <key>` on every POST or PATCH you might retry (SDK: `{ idempotencyKey }` as the last argument). The first response is replayed for 24 h with `Idempotent-Replayed: true`; the same key with a different body is `422 idempotency_key_reused`. Endpoints that spend money refuse a request without one (`400 idempotency_key_required`).
 
 ## Money
 

@@ -1,6 +1,6 @@
 ---
 name: crossly-automation-recipes
-description: Write, validate and import a Crossly automation recipe, the portable JSON format for one automation rule (schemaVersion 1, trigger, optional condition, action) described by https://crossly.net/schemas/automation-recipe-v1.json. Pick trigger/condition/action types from the published schema, validate offline against it and online with POST /v1/automation/rules/validate-recipe, then import paused with POST /v1/automation/rules/import. Use when creating price-drop ladders, offer rules, ship-by reminders, notifications or other Crossly automations as JSON.
+description: Write, validate and import a Crossly automation recipe, the portable JSON format for one automation rule (schemaVersion 1, trigger, optional condition, action) described by https://crossly.net/schemas/automation-recipe-v1.json. Pick trigger/condition/action types from the published schema, validate offline against it and online with POST /v1/automation/rules/validate-recipe, then import paused with POST /v1/automation/rules/import. The rules endpoints are deprecated (sunset 2027-03-01) in favour of workflows. Use when creating price-drop ladders, offer rules, ship-by reminders, notifications or other single-step Crossly automations as JSON.
 ---
 
 # Write and validate a Crossly automation recipe
@@ -40,7 +40,7 @@ Ids the schema can't know (a Slack `integrationId`, a `cannedId`) must be the se
 ## Validate in two steps
 
 1. **Offline against the schema**: any draft 2020-12 validator (for example Ajv's `Ajv2020`), the recipe validator at https://crossly-dev.github.io/crossly-playground/, or the Crossly VS Code extension (files named `*.crossly-recipe.json`).
-2. **Online against the seller's live catalog** (`automation:read`): `POST /v1/automation/rules/validate-recipe` with the recipe, or a bundle `{ "schemaVersion": 1, "recipes": [ … ] }`. It reports per-recipe `valid` / errors, catching things the schema can't (an integration id that doesn't exist, a type not enabled for the account). `GET /v1/automation/catalog` lists the supported `triggerType` / `actionType` / `conditionType` values with each `configSchema`.
+2. **Online against the server's catalog** (`automation:read`): `POST /v1/automation/rules/validate-recipe` with the recipe, or a bundle `{ "schemaVersion": 1, "recipes": [ … ] }`. It answers `{ valid, count, results: [{ name, valid, errors }] }`, checking each type id and running the server's own config validators. It does not look up the seller's data, so a wrong `integrationId` passes here and fails when the rule runs. `GET /v1/automation/catalog` lists the supported `triggerType` / `actionType` / `conditionType` values with each `configSchema`.
 
 ```ts
 const { valid, results } = await crossly.automation.validateRecipe(recipe) as { valid: boolean; results: unknown[] };
@@ -58,7 +58,11 @@ await crossly.automation.importRecipes(recipe, { activate: false, idempotencyKey
 - MCP: `validate_automation_recipe`, then `import_automation_recipes` (`activate` defaults to false); `get_automation_catalog` first.
 - Export existing rules: `GET /v1/automation/rules/{id}/export`, `GET /v1/automation/rules/export` (`automation:read`).
 
-**Deprecation note.** The seller OpenAPI spec marks the `/v1/automation/rules/*` endpoints, including import and validate-recipe, as deprecated: "automation rules are workflows now. Use /v1/workflows". The recipe schema is still published and the endpoints still work, but new multi-step automations belong in workflows (`GET /v1/workflows/catalog`, `POST /v1/workflows/validate`, `POST /v1/workflows/import` for `crossly.workflow` documents), which is a different format from recipes.
+## Deprecation: recipes become workflows
+
+Every `/v1/automation/rules` endpoint (list, CRUD, toggle, run-now, export, `import` and `validate-recipe`) and `GET /v1/automation/runs` is deprecated since 2026-11-27 and keeps working until **2027-03-01** (the `Sunset` date). Responses carry `Deprecation`, `Sunset` and `Link: </api/v1/workflows>; rel="successor-version"` headers. `GET /v1/automation/catalog` is not deprecated.
+
+The facade already stores each rule as a workflow: an imported recipe appears in `GET /v1/workflows?legacyRef=rule:<ruleId>` and its runs in `GET /v1/workflow-runs`. For anything new, and for anything that must outlive the sunset, build a `crossly.workflow` document instead (a graph of nodes, not one trigger/condition/action; a different format from recipes). See the **crossly-workflows** skill.
 
 ## Ready-made recipes
 

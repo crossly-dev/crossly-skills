@@ -107,6 +107,9 @@ for (const dir of skills) {
   else {
     if (fields.description.length > 1024) err(rel, `description is ${fields.description.length} characters (max 1024)`);
     if (/<[a-z][^>]*>/i.test(fields.description)) err(rel, 'description must not contain XML tags');
+    // An unquoted YAML scalar breaks on ": " (a nested mapping) or " #" (a comment); strict parsers such as the
+    // skills CLI then skip the whole skill.
+    if (!/^["']/.test(fields.description) && /: | #/.test(fields.description)) err(rel, 'description contains ": " or " #", which breaks YAML parsing; reword it');
   }
   const body = text.slice(fm[0].length);
   if (body.split('\n').length > 500) err(rel, 'SKILL.md body should stay under 500 lines');

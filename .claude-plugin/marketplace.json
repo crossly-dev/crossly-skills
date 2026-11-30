@@ -1,6 +1,6 @@
 {
   "name": "crossly",
-  "description": "The official Crossly marketplace: Agent Skills that teach Claude to build on the Crossly API (crossposting, orders and sales, webhooks, storefront embeds, automation recipes, the MCP server).",
+  "description": "The official Crossly marketplace: Agent Skills that teach Claude to build on and operate Crossly (inventory, crossposting, orders, shipping, offers, analytics, workflows, webhooks, OAuth apps, the buyer API, the CLI and the MCP server).",
   "owner": {
     "name": "Crossly",
     "url": "https://crossly.net"
@@ -9,9 +9,16 @@
     {
       "name": "crossly-api",
       "source": "./",
-      "description": "Agent Skills + the Crossly MCP server for integrating Crossly (crossly.net): pick the right client and token, crosspost listings, read orders and sales, verify webhooks, embed a storefront, write automation recipes.",
+      "description": "33 Agent Skills + the Crossly MCP server for building on Crossly (crossly.net): every major API area from inventory and crossposting to shipping labels, returns, analytics, workflows, OAuth apps and the buyer API.",
       "category": "development",
-      "tags": ["crossly", "ecommerce", "reselling", "crossposting", "webhooks", "mcp"]
+      "tags": [
+        "crossly",
+        "ecommerce",
+        "reselling",
+        "crossposting",
+        "webhooks",
+        "mcp"
+      ]
     }
   ]
 }
