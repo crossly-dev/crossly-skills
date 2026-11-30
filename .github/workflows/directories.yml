@@ -1,0 +1,108 @@
+# Keeps the skill directories in step with this repo.
+#
+# - skills.sh reads this GitHub repo directly: nothing to do here.
+# - LobeHub Market: each skill is published as a new version when its folder changes.
+#   LobeHub's crawler lists GitHub skills as `crossly-dev-crossly-skills-<skill>`; a skill
+#   not yet owned is claimed first, and one LobeHub hasn't indexed yet is skipped.
+#
+# LobeHub's CLI login rotates its refresh token on every use, so the new login is written
+# back to LOBEHUB_USER_CREDENTIALS here AND in crossly-dev/crossly-mcp (both repos share
+# one login; a stale copy stops working). SECRETS_WRITER_TOKEN is a fine-grained token
+# with Secrets read/write on those two repos only.
+name: directories
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**']
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Publish every skill, not only the changed ones
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 7 * * 1' # weekly: claim skills LobeHub indexed since the last run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lobehub-login # one rotating login, shared with crossly-mcp: never two runs at once
+  cancel-in-progress: false
+
+jobs:
+  lobehub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install LobeHub CLI
+        run: npm install -g @lobehub/market-cli@0.0.48
+
+      - name: Restore LobeHub login
+        env:
+          CREDS: ${{ secrets.LOBEHUB_USER_CREDENTIALS }}
+        run: |
+          mkdir -p ~/.lobehub-market
+          umask 077
+          printf '%s' "$CREDS" > ~/.lobehub-market/user-credentials.json
+          sha256sum ~/.lobehub-market/user-credentials.json | cut -c1-64 > /tmp/creds.before
+
+      - name: Pick skills
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- skills \
+              | cut -d/ -f2 | sort -u > /tmp/skills.txt
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
+            ls skills > /tmp/skills.txt
+          else
+            : > /tmp/skills.txt # schedule: claim only
+          fi
+          echo "Skills to publish:"; cat /tmp/skills.txt
+
+      - name: Claim and publish
+        run: |
+          set -u
+          lhm skill list --output json > /tmp/owned.json || echo '{"data":[]}' > /tmp/owned.json
+          owned() { node -e 'const j=require("/tmp/owned.json");process.exit((j.data||j).some(s=>s.identifier===process.argv[1])?0:1)' "$1"; }
+          published=0; skipped=0
+          for dir in skills/*/; do
+            skill=$(basename "$dir")
+            id="crossly-dev-crossly-skills-$skill"
+            if ! owned "$id"; then
+              if lhm skill claim "$id" >/tmp/claim.log 2>&1; then
+                echo "claimed $id"
+              else
+                echo "::notice::$id not on LobeHub yet ($(tail -1 /tmp/claim.log))"
+                skipped=$((skipped+1)); continue
+              fi
+            fi
+            if grep -qx "$skill" /tmp/skills.txt; then
+              lhm skill publish --dir "$dir" --identifier "$id" && published=$((published+1))
+            fi
+          done
+          echo "published=$published skipped=$skipped" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save rotated LobeHub login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_WRITER_TOKEN }}
+        run: |
+          f=~/.lobehub-market/user-credentials.json
+          [ -s "$f" ] || exit 0
+          if [ "$(sha256sum "$f" | cut -c1-64)" = "$(cat /tmp/creds.before)" ]; then
+            echo "login unchanged"; exit 0
+          fi
+          for repo in crossly-dev/crossly-skills crossly-dev/crossly-mcp; do
+            gh secret set LOBEHUB_USER_CREDENTIALS -R "$repo" < "$f"
+          done
+          echo "login rotated and saved to both repos"
