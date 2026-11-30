@@ -7,6 +7,12 @@ description: Read Crossly's aggregated customers (buyers grouped by handle acros
 
 Crossly has no customer table. A customer is every order grouped by `lower(buyer_username)`, across all marketplaces: `vintagefan` on Poshmark and `vintagefan` on Depop are one customer. The handle is the key; there is no Crossly customer id, and two different people who share a handle on different marketplaces merge. What you can write is your own layer on top (notes, blocklist, CRM pushes). Auth: see the **crossly-api-setup** skill; pagination, errors and idempotency: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Scopes
 
 | Endpoints | Scope |

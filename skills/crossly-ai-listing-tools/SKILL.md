@@ -11,6 +11,12 @@ The helpers return drafts only. Nothing is saved: you write the result into `/v1
 
 Keys and routing are per store. Send `X-Storefront-Id`, or set `storefrontId` on `createClient`. Without it the account's default store is used. Auth, idempotency and errors are covered in **crossly-api-setup** and **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Scopes
 
 | Endpoints | Scope |

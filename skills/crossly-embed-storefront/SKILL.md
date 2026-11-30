@@ -7,6 +7,12 @@ description: Put a seller's Crossly listings on any website with @crossly/embed 
 
 `@crossly/embed` is a set of custom elements. No build step, no framework wrapper: it works in plain HTML and in React, Vue and Svelte alike because they all render HTML elements.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## 1. Get a publishable key (server-side, once)
 
 The page needs a **publishable key** `crossly_pk_live_…` (`crossly_pk_test_…` in the sandbox). It is designed to sit in page source: it can read the seller's own active listings and start a checkout, and nothing else. **Never put a `crossly_pat_…` personal access token or an OAuth token in a web page**; a PAT in page source is a full-access credential published to the world.

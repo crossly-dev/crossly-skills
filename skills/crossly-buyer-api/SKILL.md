@@ -7,6 +7,12 @@ description: Build a shopper's app on the Crossly Buyer API (/v1/buyer/*) with a
 
 The Buyer API acts on **a person's own shopping**: their cart, what they bought, their offers and lists. It lives on the same host as the seller API but authenticates a different principal: a seller PAT is refused by every `/v1/buyer/*` endpoint, and a buyer token never works on seller endpoints. For the store side see **crossly-api-setup**; for agents, monitors and offers see **crossly-buyer-shopping-agent**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Buyer calls need an OAuth access token with `buyer:*` scopes from Crossly sign-in (`https://crossly.net/atlas/oauth2/authorize`, PKCE). Guide: https://crossly.net/shop/docs/authentication
+3. Send it as `Authorization: Bearer <token>` to `https://crossly.net/api/v1/buyer/*`. Full docs: https://crossly.net/docs
+
 ## Auth: OAuth only, buyer scopes only
 
 There is no buyer personal access token. Every buyer token comes from a person clicking Allow on Crossly's consent screen, including for your own account.

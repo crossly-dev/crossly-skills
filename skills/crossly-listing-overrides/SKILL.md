@@ -9,6 +9,12 @@ A Crossly listing has one **master** record (title, description, price, brand, c
 
 Crossposting itself (jobs, polling `platformListings`, delist) is the **crossly-crosspost** skill. Auth: **crossly-api-setup**. Errors, idempotency, pagination, rate limits: **crossly-api-conventions**. Which marketplaces are connected: **crossly-marketplace-connections**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## 1. Where overrides go on a listing write
 
 `POST /v1/listings` and `PATCH /v1/listings/{id}` (scope `listings:write`) accept the same structured fields next to `data` / `changes`:

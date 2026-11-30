@@ -25,6 +25,12 @@ import { createClient } from '@crossly/sdk';
 const crossly = createClient({ pat: process.env.CROSSLY_PAT! });
 ```
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Payouts (Crossly-marketplace sales)
 
 Payouts cover sales on Crossly's own marketplace, paid through the seller's Stripe Connect account. Other marketplaces pay sellers themselves.

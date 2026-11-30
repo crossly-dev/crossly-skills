@@ -22,6 +22,12 @@ Scopes:
 
 `orders:write` alone cannot call `/refunds`. `fulfillment:write` can do none of this. Auth: **crossly-api-setup**; errors and retries: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Refunds
 
 ### 1. Ask what the platform allows

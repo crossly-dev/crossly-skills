@@ -17,6 +17,12 @@ Crossly has three pricing layers and two offer surfaces. Know which one you are 
 
 Auth: see the **crossly-api-setup** skill. Pagination, errors, rate limits and `Idempotency-Key`: see **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Price rules (per-channel prices)
 
 Scopes: `listings:read` for `GET /v1/price-rules` and `POST /v1/price-rules/preview`; `listings:write` for `PUT /v1/price-rules`, `PATCH /v1/price-rules/{id}`, `DELETE /v1/price-rules/{id}`.

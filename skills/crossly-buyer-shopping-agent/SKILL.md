@@ -7,6 +7,12 @@ description: Build an AI shopping agent on the Crossly Buyer API. Drive the Cros
 
 A shopping agent finds things, watches for them, negotiates and fills a cart, and leaves paying to the person. This skill covers the agent-shaped parts of the Buyer API. Auth, the SDK client, catalog search, cart quotes, orders, unattended checkout and the error and rate-limit rules are in **crossly-buyer-api**; read that first. Everything here uses a buyer OAuth token with `buyer:*` scopes (no PAT exists for buyers).
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Buyer calls need an OAuth access token with `buyer:*` scopes from Crossly sign-in (`https://crossly.net/atlas/oauth2/authorize`, PKCE). Guide: https://crossly.net/shop/docs/authentication
+3. Send it as `Authorization: Bearer <token>` to `https://crossly.net/api/v1/buyer/*`. Full docs: https://crossly.net/docs
+
 ## Confirm before spending, and never claim a purchase
 
 - Nothing in `@crossly/buyer-sdk`, `@crossly/buyer-cli` or `@crossly/buyer-mcp` completes a purchase. An agent built on them must never tell the person it bought something.

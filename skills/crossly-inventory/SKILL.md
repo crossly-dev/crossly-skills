@@ -11,6 +11,12 @@ The item holds the physical facts: stock, cost, SKU, location, weight, photos. *
 
 Scopes: `inventory:read` / `inventory:write`; `channel-inventory:read` / `channel-inventory:write` for per-account caps; `analytics:read` for aging and sell-through. Auth: **crossly-api-setup**. Pagination, errors, rate limits, idempotency: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Create and update
 
 ```ts

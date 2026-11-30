@@ -7,6 +7,12 @@ description: Build a third-party app on Crossly. Register an OAuth app for a sto
 
 A personal access token is for your own scripts. Software that **other** sellers install is an OAuth app: the seller clicks Connect, sees Crossly's consent screen, and your app gets scoped tokens for their account. Every app belongs to one of your stores, which is paid what the app earns. For the token basics and base URLs see **crossly-api-setup**; for pagination, errors, rate limits and idempotency see **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## 1. Register the app
 
 Dashboard: **Settings → API & developers → Your OAuth apps → New app**. Over the API, with **your own PAT** (`apps:read` to read, `apps:write` to write; no app token can ever hold `apps:*`):

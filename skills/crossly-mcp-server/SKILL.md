@@ -7,6 +7,12 @@ description: Connect an AI agent to a Crossly seller account through the officia
 
 `@crossly/mcp` (0.3.0) is a stdio MCP server with one tool per seller API endpoint, about 2,900 tools. The token's scopes decide what the agent can do; scopes are enforced by the API, not by the server. Shoppers' apps use the separate `@crossly/buyer-mcp`.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Install
 
 This plugin already wires the server: enter a personal access token for the plugin's `pat` option when you enable it. Elsewhere:

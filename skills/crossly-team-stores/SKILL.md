@@ -7,6 +7,12 @@ description: Work with Crossly's multiple stores per account and per-store team 
 
 One Crossly account (a business) can own several **stores** (storefronts). Listings, settings, policies, payouts, wallets, webhooks and OAuth apps each belong to one store. Teammates (VAs, partners) sign in with their own login and work inside the owner's account, limited per store to the permissions the owner grants. For auth basics see **crossly-api-setup**; for pagination, errors and idempotency see **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Scopes
 
 | Endpoints | Scope |

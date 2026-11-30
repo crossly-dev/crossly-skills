@@ -14,6 +14,12 @@ Before Crossly can publish anywhere, the seller connects that marketplace once. 
 
 Either way, publishing, edits, delists and sale checks run on Crossly's servers. Per-platform limits and capabilities are in [platforms.md](platforms.md) next to this file. Auth: **crossly-api-setup**. Errors, idempotency, pagination, rate limits: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Scopes
 
 | Endpoints | Scope |

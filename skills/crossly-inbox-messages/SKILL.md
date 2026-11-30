@@ -9,6 +9,12 @@ Every conversation Crossly syncs (Poshmark, Mercari, Depop, Grailed, Vinted, eBa
 
 Auth: see the **crossly-api-setup** skill. Pagination, errors, idempotency: **crossly-api-conventions**. Offers inside conversations: **crossly-pricing-offers**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Pick the right scope
 
 | Scope | Reaches | Cannot |

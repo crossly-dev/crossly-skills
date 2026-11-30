@@ -9,6 +9,12 @@ An order can be shipped three ways, and the marketplace decides which apply: a *
 
 Scopes: `orders:read` for reads, quotes of marketplace labels, PDFs and lists; `orders:write` to buy, void, print, pull labels and book pickups; `fulfillment:write` (or `orders:write`) to submit tracking and mark shipped. `fulfillment:write` is the narrow scope for a 3PL or dropship app: through `PATCH /v1/orders/{id}` it may only set `trackingNumber`, `carrier` and status `shipped`, `in_transit` or `delivered` (anything else is a 403). Auth: **crossly-api-setup**. Errors, idempotency, pagination: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Which label an order can use
 
 The per-platform shipping capability (Crossly's `SHIPPING_CAPABILITIES` model) decides:

@@ -9,6 +9,12 @@ Crossposting is **asynchronous**. `POST /v1/listings` saves the listing at once 
 
 Scopes: `inventory:read`/`inventory:write` for the item, `listings:write` to crosspost, edit and delist, `listings:read` to poll. Setup and auth: **crossly-api-setup**. Errors, idempotency, rate limits: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## 1. Check what the seller has connected
 
 You can only crosspost to platforms the seller connected: `GET /v1/accounts` (session platforms) and `GET /v1/connections` (OAuth platforms). SDK: `crossly.accounts.list()` and `crossly.accounts.listConnections()`. Connecting, health and per-platform limits are in the **crossly-marketplace-connections** skill.

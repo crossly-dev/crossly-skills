@@ -9,6 +9,12 @@ Every action Crossly takes for a seller (a crosspost, a delist after a sale, a p
 
 Scopes: `activity:read` for the log, email events (read) and detected events (read); `orders:write` to confirm, dismiss or reprocess email events and to confirm/undo detected events; detection rules need `orders:read`/`listings:read` to read and `orders:write` (some routes also accept `automation:write`) to change. On a multi-store account these act on the store in `X-Storefront-Id` (else the default store). Conventions: **crossly-api-conventions**.
 
+## Setup
+
+1. Create a free Crossly account: https://crossly.net/register
+2. Create a personal access token at https://crossly.net/settings/api/tokens/new (guide: https://crossly.net/guides/personal-access-tokens). Use a `crossly_pat_test_` token against the sandbox while building.
+3. Export it as `CROSSLY_PAT` and send it as `Authorization: Bearer $CROSSLY_PAT` to `https://crossly.net/api/v1/*`. Full docs: https://crossly.net/docs
+
 ## Search the log
 
 `GET /v1/action-log`, newest first, cursor-paged (`limit` 1-200, default 50; pass `pagination.nextCursor` back as `cursor`; `pagination.total` counts the matches). Filters, all optional and ANDed:
