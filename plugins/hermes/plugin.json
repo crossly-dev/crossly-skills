@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "crossly",
+  "version": "1.0.0",
+  "description": "Run a reselling business from Hermes: crosspost listings to eBay, Poshmark, Mercari, Depop, Etsy and more, and manage inventory, orders, sales and offers through Crossly's official MCP server (@crossly/mcp 0.3.0, pinned).",
+  "author": {
+    "name": "Crossly",
+    "email": "support@crossly.net",
+    "url": "https://crossly.net"
+  },
+  "homepage": "https://crossly.net/docs/mcp-agent",
+  "repository": "https://github.com/crossly-dev/crossly-skills",
+  "license": "MIT",
+  "keywords": ["crossly", "crosslisting", "crosspost", "reseller", "ebay", "poshmark", "mercari", "depop", "etsy", "inventory", "orders", "mcp"],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "crossly": {
+          "trust": "untrusted"
+        }
+      },
+      "config_schema": {
+        "pat": {
+          "type": "secret",
+          "env": "CROSSLY_PAT",
+          "label": "Crossly personal access token",
+          "description": "A seller token (crossly_pat_live_..., or crossly_pat_test_... for the sandbox) from Settings > Dev > API & webhooks at https://crossly.net/settings/api. Grant only the scopes the agent needs."
+        }
+      }
+    }
+  }
+}

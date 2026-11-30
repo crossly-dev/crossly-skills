@@ -94,6 +94,8 @@ When you enable the plugin, Claude Code asks for a **Crossly personal access tok
 
 ## Other agents
 
+[Hermes Agent](https://github.com/NousResearch/hermes-agent): the Agent Plugins v1 package in [`plugins/hermes`](plugins/hermes) (`hermes plugins install crossly` from the Hermes plugin catalog, or `hermes plugins install crossly-dev/crossly-skills#plugins/hermes`).
+
 Cursor, GitHub Copilot, Windsurf, Cline, Gemini CLI, Zed and Aider rule files with the same ground rules live in [crossly-dev/crossly-ai-rules](https://github.com/crossly-dev/crossly-ai-rules); there is also a [Gemini CLI extension](https://github.com/crossly-dev/crossly-gemini) and a [Kiro power](https://github.com/crossly-dev/crossly-kiro). Each skill folder also works on its own: drop it into `.claude/skills/`, or upload the zip from a [release](https://github.com/crossly-dev/crossly-skills/releases) to claude.ai.
 
 ## Develop
