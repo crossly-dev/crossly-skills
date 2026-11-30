@@ -1,0 +1,39 @@
+# Publishes changed skills to ClawHub (clawhub.ai/crossly) under the @crossly publisher.
+# `clawhub sync` compares each skill folder with the registry and bumps a patch version
+# for any that changed. CLAWHUB_TOKEN is a ClawHub API token (it does not rotate).
+name: clawhub
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clawhub
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ClawHub CLI
+        run: npm install -g clawhub@0.27.0
+      - name: Log in
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: clawhub login --token "$CLAWHUB_TOKEN" --label "crossly-skills CI" --no-input
+      - name: Sync skills
+        run: |
+          clawhub sync --dir skills --all --owner crossly --bump patch \
+            --changelog "Update from ${GITHUB_SHA::7}" \
+            --source-repo "$GITHUB_REPOSITORY" --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF_NAME" \
+            --no-input
