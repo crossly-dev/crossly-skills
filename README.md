@@ -122,6 +122,11 @@ gh attestation verify crossly-webhooks.zip --repo crossly-dev/crossly-skills
 - OpenAPI: https://crossly.net/openapi/seller.json · https://crossly.net/openapi/buyer.json
 - Playground (webhook signatures, token inspector, recipe validator): https://crossly-dev.github.io/crossly-playground/
 
+## Links
+
+- [MCP and AI agent guide](https://crossly.net/docs/mcp-agent)
+- [All Crossly developer tools](https://github.com/crossly-dev)
+
 ## License
 
 [MIT](LICENSE)
