@@ -1,8 +1,8 @@
 {
   "name": "crossly-api",
   "displayName": "Crossly API",
-  "version": "0.2.0",
-  "description": "33 Agent Skills that teach Claude to build on and operate Crossly (crossly.net), the multi-marketplace crosslisting platform for resellers: inventory, crossposting, bulk jobs, imports, pricing and offers, inbox, orders, shipping, returns, analytics, connections, workflows, webhooks, teams, OAuth apps, the CLI, the MCP server and the buyer API. Grounded in the public OpenAPI specs, @crossly/sdk and @crossly/mcp.",
+  "version": "0.3.0",
+  "description": "38 Agent Skills that teach Claude to build on and operate Crossly (crossly.net), the multi-marketplace crosslisting platform for resellers: everyday store tasks through the MCP server (setup and marketplace connections, crossposting, a daily sales report, handling offers, stock fixes) plus the whole API: inventory, crossposting, bulk jobs, imports, pricing and offers, inbox, orders, shipping, returns, analytics, connections, workflows, webhooks, teams, OAuth apps, the CLI, the MCP server and the buyer API. Grounded in the public OpenAPI specs, @crossly/sdk and @crossly/mcp.",
   "author": {
     "name": "Crossly",
     "url": "https://crossly.net"

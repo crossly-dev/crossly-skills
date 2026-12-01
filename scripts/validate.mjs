@@ -155,7 +155,7 @@ if (online) {
     }
   }
 
-  // MCP tool names quoted in the MCP skill must exist in the published package.
+  // MCP tool names quoted in the MCP skills must exist in the published package.
   if (!process.argv.includes("--no-mcp")) {
   const tmp = mkdtempSync(join(tmpdir(), 'crossly-mcp-'));
   try {
@@ -171,10 +171,13 @@ if (online) {
       }
     };
     walk(join(tmp, 'package', 'dist'));
-    const mcpSkill = skillText['crossly-mcp-server'] ?? '';
-    const quoted = new Set([...mcpSkill.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((m) => m[1]));
+    // Skills written against the MCP tools: every backticked snake_case word in them must be a real tool.
+    const MCP_SKILLS = ['crossly-mcp-server', 'crossly-setup', 'crossly-crosspost-listing', 'crossly-daily-sales-report', 'crossly-handle-offers', 'crossly-stock-fix'];
     const notTools = new Set(['user_config', 'needs_fulfillment', 'insufficient_scope']); // backticked words that are not tool names
-    for (const q of quoted) if (!notTools.has(q) && !names.has(q)) err('skills/crossly-mcp-server/SKILL.md', `\`${q}\` is not a tool in the published @crossly/mcp`);
+    for (const dir of MCP_SKILLS) {
+      const quoted = new Set([...(skillText[dir] ?? '').matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((m) => m[1]));
+      for (const q of quoted) if (!notTools.has(q) && !names.has(q)) err(`skills/${dir}/SKILL.md`, `\`${q}\` is not a tool in the published @crossly/mcp`);
+    }
     console.log(`checked against ${names.size} @crossly/mcp tools`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

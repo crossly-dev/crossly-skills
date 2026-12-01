@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- Five skills for running a store through the Crossly MCP server, for 38 in total: `crossly-setup`, `crossly-crosspost-listing`, `crossly-daily-sales-report`, `crossly-handle-offers`, `crossly-stock-fix`.
+- `scripts/validate.mjs --online` checks every MCP tool name quoted in those skills against the published `@crossly/mcp`.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

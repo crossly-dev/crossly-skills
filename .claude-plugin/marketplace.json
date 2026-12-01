@@ -9,7 +9,7 @@
     {
       "name": "crossly-api",
       "source": "./",
-      "description": "33 Agent Skills + the Crossly MCP server for building on Crossly (crossly.net): every major API area from inventory and crossposting to shipping labels, returns, analytics, workflows, OAuth apps and the buyer API.",
+      "description": "38 Agent Skills + the Crossly MCP server for building on and running a Crossly store (crossly.net): everyday seller tasks (setup, crossposting, a daily sales report, offers, stock fixes) and every major API area from inventory and crossposting to shipping labels, returns, analytics, workflows, OAuth apps and the buyer API.",
       "category": "development",
       "tags": [
         "crossly",

@@ -4,7 +4,7 @@
 
 Agent Skills that teach Claude Code, Cursor, Codex, Gemini CLI and any other [Agent Skills](https://www.skills.sh/crossly-dev/crossly-skills) client how to build on and operate **[Crossly](https://crossly.net)**, the multi-marketplace crosslisting platform for resellers: list once, sell on Poshmark, eBay, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and dozens more.
 
-33 focused skills cover the public API end to end: inventory, crossposting, bulk jobs, imports, pricing and offers, the inbox, orders, shipping labels, returns, analytics and net profit, marketplace connections with a per-platform reference, workflows, teams and stores, OAuth apps, the sandbox, the CLI and MCP server, and the buyer API for shopping agents. Every endpoint, SDK call, scope and event name comes from the public OpenAPI specs, `@crossly/sdk`, `@crossly/mcp` and the API's own validation rules. CI re-checks every `/v1/...` path and MCP tool name against the live API every week.
+38 focused skills. Five run a store day to day through the Crossly MCP server; the other 33 cover the public API end to end: inventory, crossposting, bulk jobs, imports, pricing and offers, the inbox, orders, shipping labels, returns, analytics and net profit, marketplace connections with a per-platform reference, workflows, teams and stores, OAuth apps, the sandbox, the CLI and MCP server, and the buyer API for shopping agents. Every endpoint, SDK call, scope and event name comes from the public OpenAPI specs, `@crossly/sdk`, `@crossly/mcp` and the API's own validation rules. CI re-checks every `/v1/...` path and MCP tool name against the live API every week.
 
 New to Crossly? [Create an account](https://crossly.net/register), then mint a personal access token under Settings → API & webhooks. Full documentation: [crossly.net/docs](https://crossly.net/docs).
 
@@ -29,7 +29,17 @@ When you enable the plugin, Claude Code asks for a **Crossly personal access tok
 
 ## Skills
 
-**Start here**
+**Run your store (through the MCP server)**
+
+| Skill | What it does |
+|---|---|
+| **crossly-setup** | Add the hosted MCP server (`https://crossly.net/mcp`, OAuth) or `npx @crossly/mcp`, confirm the connection, check every marketplace's health and connect the missing ones. |
+| **crossly-crosspost-listing** | Find an item, preflight the chosen marketplaces, fill required fields, confirm, crosspost one or many, report each result. |
+| **crossly-daily-sales-report** | Today's checklist, sales, revenue and net profit, the split by marketplace, and what needs a decision (failed delists, orders to ship). Read-only. |
+| **crossly-handle-offers** | Storefront and marketplace offers checked against each listing's floor, a suggested accept/counter/decline, sent only on approval. |
+| **crossly-stock-fix** | Failed delists after a sale, marketplace drift, held units still listed, recounts, channel caps and buffers, source-store resync. |
+
+**Start here (building on the API)**
 
 | Skill | What it does |
 |---|---|
