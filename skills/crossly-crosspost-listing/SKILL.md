@@ -19,7 +19,7 @@ Show the title, price, quantity, number of photos and the marketplaces it is alr
 ## 2. Pick marketplaces that can take it
 
 1. Ask which marketplaces to add, or offer the connected ones (`get_connections_health`).
-2. Run `list_bulk_crosspost_preflight` for the listing(s) and the chosen marketplaces. Each row says whether the
+2. Run `preflight_bulk_crosspost` for the listing(s) and the chosen marketplaces. Each row says whether the
    account is active, needs a sign-in or is not connected, whether the item is ready, and what to fix.
 3. For anything not connected or signed out, point to **crossly-setup** instead of trying to publish.
 
@@ -36,7 +36,7 @@ State exactly what will happen, for example "List *Nike Air Max 90, size 10* at 
 for a yes.
 
 - One item: `crosspost_listing`.
-- Many items: `list_bulk_crosspost` with the listing ids and marketplaces, then poll `list_bulk_check_status` until
+- Many items: `bulk_crosspost_listings` with the listing ids and marketplaces, then poll `bulk_check_listing_status` until
   every job finishes.
 
 Publishing is asynchronous: a queued job is not a live listing yet.
