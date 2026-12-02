@@ -51,7 +51,7 @@ for (const [title, names] of GROUPS) {
 }
 
 const description =
-  'Everything Crossly in one skill. Crossly (crossly.net) lists one inventory on many marketplaces (eBay, Poshmark, Mercari, Depop, Etsy, Grailed and more). Use for any Crossly task, setting up the MCP server, CLI or API, crossposting and editing listings, inventory and stock fixes, imports, orders, offers, buyer messages, shipping labels, returns, sales and profit reports, payouts, ads, workflows and webhooks, storefronts, wholesale and the buyer API. Routes to the right guide and loads only that one.';
+  'Every Crossly skill in one. Crosslist to eBay, Poshmark, Mercari and more, and run inventory, orders, offers, messages, shipping, reports and automation via MCP, CLI or API.';
 
 writeFileSync(
   join(out, 'SKILL.md'),
