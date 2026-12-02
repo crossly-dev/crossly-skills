@@ -29,6 +29,8 @@ When you enable the plugin, Claude Code asks for a **Crossly personal access tok
 
 ## Skills
 
+**All in one:** [`skills/crossly`](skills/crossly/SKILL.md) is every skill below in a single skill. Its SKILL.md is an index, and each guide is bundled under `references/` and loaded only when the task needs it. Install that one skill to get them all.
+
 **Run your store (through the MCP server)**
 
 | Skill | What it does |
@@ -111,6 +113,7 @@ Cursor, GitHub Copilot, Windsurf, Cline, Gemini CLI, Zed and Aider rule files wi
 ## Develop
 
 ```bash
+node scripts/build-all-in-one.mjs    # rebuild skills/crossly after editing any skill
 node scripts/validate.mjs            # manifests and frontmatter
 node scripts/validate.mjs --online   # + every /v1 path against the live specs, every MCP tool name against @crossly/mcp
 claude plugin validate .             # Claude Code's own validator
