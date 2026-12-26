@@ -7,9 +7,14 @@ before publishing.
 
 ## 1. Find the item
 
-- From a listing: `list_listings` (search by title or SKU), or `get_listing` when the seller gave an id.
-- From inventory: `list_inventory` or `get_inventory_item`. Prefer crossposting by inventory item id: the listing stays
-  linked to stock, so a sale on one marketplace delists the others.
+This skill works on an item that is already in Crossly. It does not write a new listing from scratch.
+
+- An existing listing: `list_listings` (search by title or SKU), or `get_listing` when the seller gave an id. Keep its
+  listing id (`id`).
+- An inventory item that has no listing yet: `list_inventory` or `get_inventory_item`. Keep its inventory item id. A
+  listing made from an inventory item stays linked to stock, so a sale on one marketplace delists the others.
+
+The two ids are different things and are not interchangeable.
 
 Show the title, price, quantity, number of photos and the marketplaces it is already live on.
 
@@ -32,11 +37,17 @@ brand or measurement.
 State exactly what will happen, for example "List *Nike Air Max 90, size 10* at $85 on Poshmark and Depop", and wait
 for a yes.
 
-- One item: `crosspost_listing`.
-- Many items: `bulk_crosspost_listings` with the listing ids and marketplaces, then poll `bulk_check_listing_status` until
-  every job finishes.
+- Existing listings (one or many): `bulk_crosspost_listings` with `listingIds` (listing ids, never inventory item ids
+  or marketplace listing ids) and `platforms`.
+- An inventory item with no listing yet: `crosspost_listing` with `inventoryItemId` and `platforms`. It creates the
+  listing and returns its listing id.
 
-Publishing is asynchronous: a queued job is not a live listing yet.
+Pass an `idempotencyKey` and reuse it if the call has to be retried, so nothing is listed twice.
+
+Publishing is asynchronous: a queued job is not a live listing yet. Check progress with `list_publish_tasks`
+(`listingId`, and `state` of active, failed or done), or `get_listing` for each marketplace's status and link. Check
+at most five times, waiting longer each time (about 10, 20, 40, 60 and 60 seconds), then stop and report what is
+still publishing instead of waiting on it. The seller can ask for another check later.
 
 ## 5. Report
 
