@@ -9,7 +9,7 @@ The plugin runs Crossly's official MCP server, `npx -y @crossly/mcp@0.3.0`, on t
 
 ## 1. Create a token
 
-1. Sign in at https://crossly.net (no account yet: https://crossly.net/register) and open **Settings → Dev → API & webhooks** (https://crossly.net/settings/api).
+1. Sign in at https://crossly.net (no account yet: https://crossly.net/register) and open **Settings → API & developers** (https://crossly.net/settings/api).
 2. Create a token. Give it only the scopes the task needs:
    - Read-only assistant: `inventory:read`, `listings:read`, `orders:read`, `sales:read`, `analytics:read`, `accounts:read`.
    - Crossposting and edits: add `inventory:write` and `listings:write`.
@@ -44,7 +44,7 @@ Call `get_me`. It returns `{ userId, email, displayName, subscriptionTier, scope
 
 ## Working rules for the agent
 
-- The server lists about 2,900 tools (one per seller API endpoint). Search for the one you need instead of guessing a name; the common ones are in the **crossly:crosspost** and **crossly:orders-sales** skills.
+- The server lists a tool for every seller API endpoint (over 3,000). Search for the one you need instead of guessing a name; the common ones are in the **crossly:crosspost** and **crossly:orders-sales** skills.
 - Read before you write: look the listing or order up first, and confirm destructive or money-moving actions (delist, archive, bulk price changes, refunds, buying labels, replying to buyers) with the user, naming what will change.
 - Pass an `idempotencyKey` (a fresh UUID) on every write you might retry: a retried `crosspost_listing` without one double-lists.
 - Crossposting is asynchronous: after creating a listing, poll it until each marketplace is live or failed (see **crossly:crosspost**).
