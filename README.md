@@ -1,6 +1,22 @@
-# Crossly Agent Skills
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
 
-[![ci](https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml) [![release](https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml/badge.svg)](https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+<h1 align="center">Crossly Agent Skills</h1>
+
+<p align="center">Agent Skills and a Claude Code plugin marketplace that teach AI agents how to build on and operate Crossly.</p>
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/official-integration.svg" alt="official integration" height="28"></a><br>
+  <a href="https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml/badge.svg" alt="ci" height="20"></a> <a href="https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml"><img src="https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml/badge.svg" alt="release" height="20"></a> <a href="https://github.com/crossly-dev/crossly-skills/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-skills" alt="License" height="20"></a>
+</p>
+
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/mcp-agent">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
 Agent Skills that teach Claude Code, Cursor, Codex, Gemini CLI and any other [Agent Skills](https://www.skills.sh/crossly-dev/crossly-skills) client how to build on and operate **[Crossly](https://crossly.net)**, the multi-marketplace crosslisting platform for resellers: list once, sell on Poshmark, eBay, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and dozens more.
 
@@ -8,7 +24,7 @@ Agent Skills that teach Claude Code, Cursor, Codex, Gemini CLI and any other [Ag
 
 New to Crossly? [Create an account](https://crossly.net/register), then mint a personal access token under Settings → API & webhooks. Full documentation: [crossly.net/docs](https://crossly.net/docs).
 
-## Install
+## Quick start
 
 Any Agent Skills client ([skills.sh](https://www.skills.sh/crossly-dev/crossly-skills)):
 
@@ -138,8 +154,17 @@ gh attestation verify crossly-webhooks.zip --repo crossly-dev/crossly-skills
 ## Links
 
 - [MCP and AI agent guide](https://crossly.net/docs/mcp-agent)
-- [All Crossly developer tools](https://github.com/crossly-dev)
 
 ## License
 
 [MIT](LICENSE)
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>
