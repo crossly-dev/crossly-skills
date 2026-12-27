@@ -22,7 +22,7 @@ Agent Skills that teach Claude Code, Cursor, Codex, Gemini CLI and any other [Ag
 
 38 focused skills. Five run a store day to day through the Crossly MCP server; the other 33 cover the public API end to end: inventory, crossposting, bulk jobs, imports, pricing and offers, the inbox, orders, shipping labels, returns, analytics and net profit, marketplace connections with a per-platform reference, workflows, teams and stores, OAuth apps, the sandbox, the CLI and MCP server, and the buyer API for shopping agents. Every endpoint, SDK call, scope and event name comes from the public OpenAPI specs, `@crossly/sdk`, `@crossly/mcp` and the API's own validation rules. CI re-checks every `/v1/...` path and MCP tool name against the live API every week.
 
-New to Crossly? [Create an account](https://crossly.net/register), then mint a personal access token under Settings → API & webhooks. Full documentation: [crossly.net/docs](https://crossly.net/docs).
+New to Crossly? [Create an account](https://crossly.net/register), then mint a personal access token under Settings → API & developers → Personal Access Tokens. Full documentation: [crossly.net/docs](https://crossly.net/docs).
 
 ## Quick start
 
@@ -41,7 +41,7 @@ Claude Code, as a plugin from this repository's marketplace (it also wires the C
 
 Then describe what you want ("crosspost this item to Poshmark and eBay", "verify Crossly webhooks in this Express app", "buy the cheapest label for every unshipped order", "why did my Mercari delist fail?") and the matching skill loads.
 
-When you enable the plugin, Claude Code asks for a **Crossly personal access token** (`pat`). It is stored in your system's secure storage and handed to the bundled MCP server as `CROSSLY_PAT`, so Claude can also act on your store directly. Mint it under Settings → API & webhooks with only the scopes you want the agent to have. Leave it empty if you only want the skills; the MCP server then won't start.
+When you enable the plugin, Claude Code asks for a **Crossly personal access token** (`pat`). It is stored in your system's secure storage and handed to the bundled MCP server as `CROSSLY_PAT`, so Claude can also act on your store directly. Mint it under Settings → API & developers → Personal Access Tokens with only the scopes you want the agent to have. Leave it empty if you only want the skills; the MCP server then won't start.
 
 ## Skills
 
@@ -64,7 +64,7 @@ When you enable the plugin, Claude Code asks for a **Crossly personal access tok
 | **crossly-api-setup** | Seller vs buyer API, the right client (`@crossly/sdk`, `@crossly/buyer-sdk`, Python, HTTP) and credential (`crossly_pat_…`, OAuth JWT, `crossly_pk_…`), base URLs, scopes, the first call. |
 | **crossly-api-conventions** | Page and cursor pagination, the error envelope and the common error codes, idempotency keys, per-plan rate limits, deprecation headers, money units. |
 | **crossly-sandbox-testing** | The sandbox environment, test tokens, simulated marketplaces, orders and failures, webhook test fires. |
-| **crossly-cli** | `@crossly/cli`: login, 2,900 generated commands, `crossly api <tool>`, publish/ship/import helpers, `--json`, `--dry-run`, exit codes. |
+| **crossly-cli** | `@crossly/cli`: login, a generated command for every API endpoint (over 3,000), `crossly api <tool>`, publish/ship/import helpers, `--json`, `--dry-run`, exit codes. |
 | **crossly-mcp-server** | `@crossly/mcp` in any MCP client, least-privilege scopes, safe tool use. |
 
 **Catalog and listings**
