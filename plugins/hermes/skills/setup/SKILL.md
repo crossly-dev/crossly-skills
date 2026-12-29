@@ -5,7 +5,7 @@ description: "Connect Hermes to a Crossly seller account through this plugin's M
 
 # Set up the Crossly plugin
 
-The plugin runs Crossly's official MCP server, `npx -y @crossly/mcp@0.3.0`, on this machine over stdio. It exposes the Crossly seller API as tools named `mcp__crossly__<tool>`. Every call is made as the owner of the token, against `https://crossly.net/api`, and the API enforces the token's scopes.
+The plugin runs Crossly's MCP server, `npx -y @crossly/mcp@0.3.0`, on this machine over stdio. It exposes the Crossly seller API as tools named `mcp__crossly__<tool>`. Every call is made as the owner of the token, against `https://crossly.net/api`, and the API enforces the token's scopes.
 
 ## 1. Create a token
 

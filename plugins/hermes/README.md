@@ -1,6 +1,6 @@
 # Crossly for Hermes Agent
 
-Run a reselling business from [Hermes Agent](https://github.com/NousResearch/hermes-agent). This plugin connects Hermes to [Crossly](https://crossly.net), the crosslisting platform for resellers, through Crossly's official MCP server [`@crossly/mcp`](https://www.npmjs.com/package/@crossly/mcp): list once, sell on eBay, Poshmark, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and more.
+Run a reselling business from [Hermes Agent](https://github.com/NousResearch/hermes-agent). This plugin connects Hermes to [Crossly](https://crossly.net), the crosslisting platform for resellers, through Crossly's MCP server [`@crossly/mcp`](https://www.npmjs.com/package/@crossly/mcp): list once, sell on eBay, Poshmark, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and more.
 
 Ask Hermes things like:
 

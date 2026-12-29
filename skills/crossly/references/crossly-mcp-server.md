@@ -2,6 +2,8 @@
 
 # Use the Crossly MCP server
 
+> **Toolsets.** Some tools here are not in the hosted server's default list. Enable `account,orders,automation,marketplaces` by adding `?toolsets=directory,account,orders,automation,marketplaces` to the server URL (`https://crossly.net/mcp?toolsets=directory,account,orders,automation,marketplaces`; `directory` is the default list, and `?toolsets=all` has everything). The local `@crossly/mcp` server already has every tool.
+
 `@crossly/mcp` (0.3.0) is a stdio MCP server with one tool per seller API endpoint (over 3,000). The token's scopes decide what the agent can do; scopes are enforced by the API, not by the server. Shoppers' apps use the separate `@crossly/buyer-mcp`.
 
 ## Setup

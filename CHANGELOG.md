@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Reworded every skill to describe a marketplace account by its state (working, needs reconnecting, not connected) and to point to the Crossly app, instead of explaining how an account is linked.
+- Skills that need tools outside the hosted server's default list now say which `?toolsets=` to enable.
+- Removed the "official integration" badge; added an "AI models used" section to the README.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

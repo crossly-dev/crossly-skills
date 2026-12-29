@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "crossly",
   "version": "1.0.0",
-  "description": "Run a reselling business from Hermes: crosspost listings to eBay, Poshmark, Mercari, Depop, Etsy and more, and manage inventory, orders, sales and offers through Crossly's official MCP server (@crossly/mcp 0.3.0, pinned).",
+  "description": "Run a reselling business from Hermes: crosspost listings to eBay, Poshmark, Mercari, Depop, Etsy and more, and manage inventory, orders, sales and offers through Crossly's MCP server (@crossly/mcp 0.3.0, pinned).",
   "author": {
     "name": "Crossly",
     "email": "support@crossly.net",

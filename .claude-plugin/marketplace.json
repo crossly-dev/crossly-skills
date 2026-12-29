@@ -1,6 +1,6 @@
 {
   "name": "crossly",
-  "description": "The official Crossly marketplace: Agent Skills that teach Claude to build on and operate Crossly (inventory, crossposting, orders, shipping, offers, analytics, workflows, webhooks, OAuth apps, the buyer API, the CLI and the MCP server).",
+  "description": "The Crossly plugin marketplace: Agent Skills that teach Claude to build on and operate Crossly (inventory, crossposting, orders, shipping, offers, analytics, workflows, webhooks, OAuth apps, the buyer API, the CLI and the MCP server).",
   "owner": {
     "name": "Crossly",
     "url": "https://crossly.net"

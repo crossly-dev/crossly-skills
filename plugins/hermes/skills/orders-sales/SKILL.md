@@ -23,7 +23,7 @@ What an order carries:
 
 - Money in **dollars**: `salePrice`, `platformFee`, `taxCollected`, `shippingCharged`, plus `feeSource` (`exact` = what the marketplace charged, or `estimated`).
 - `sku`, `quantity` and `lineItems[]` (`sku`, `variantId`, `quantity`, `unitPrice`, `total`, the marketplace listing id). A multi-item marketplace order is several Crossly orders sharing `platformOrderId`.
-- `buyerName`, `buyerAddress`, `buyerPhone`: on session-based marketplaces (Poshmark, Mercari, Depop, Vinted...) the address arrives minutes after the sale. Do not ship or buy a label until it is present.
+- `buyerName`, `buyerAddress`, `buyerPhone`: on Poshmark, Mercari, Depop, Vinted and similar marketplaces the address arrives minutes after the sale. Do not ship or buy a label until it is present.
 - `detailsPending: true`: the sale was recorded before its price and buyer loaded; money is null until then.
 
 ## Ship an order

@@ -7,7 +7,6 @@
 <p align="center">Agent Skills and a Claude Code plugin marketplace that teach AI agents how to build on and operate Crossly.</p>
 
 <p align="center">
-  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/official-integration.svg" alt="official integration" height="28"></a><br>
   <a href="https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/crossly-skills/actions/workflows/ci.yml/badge.svg" alt="ci" height="20"></a> <a href="https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml"><img src="https://github.com/crossly-dev/crossly-skills/actions/workflows/release.yml/badge.svg" alt="release" height="20"></a> <a href="https://github.com/crossly-dev/crossly-skills/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-skills" alt="License" height="20"></a>
 </p>
 
@@ -78,7 +77,7 @@ When you enable the plugin, Claude Code asks for a **Crossly personal access tok
 | **crossly-imports-sync** | Import existing listings from marketplaces, CSV import/export, dedup and merge, continuous source-store sync. |
 | **crossly-catalog-lookup** | Barcode and style-code lookup, Magic List, category taxonomies, reference lists, grading, search. |
 | **crossly-ai-listing-tools** | Draft listings from photos, titles and descriptions, categorization and image tools on the seller's own AI key. |
-| **crossly-marketplace-connections** | Session vs OAuth connections, health, account slots, disconnects, plus a per-platform reference (track, photos, title limit, required fields, weight, offers). |
+| **crossly-marketplace-connections** | Connecting and monitoring marketplace accounts, health, account slots, disconnects, plus a per-platform reference (photos, title limit, required fields, weight, offers). |
 
 **Selling and fulfilment**
 
@@ -125,6 +124,10 @@ When you enable the plugin, Claude Code asks for a **Crossly personal access tok
 [Hermes Agent](https://github.com/NousResearch/hermes-agent): the Agent Plugins v1 package in [`plugins/hermes`](plugins/hermes) (`hermes plugins install crossly` from the Hermes plugin catalog, or `hermes plugins install crossly-dev/crossly-skills#plugins/hermes`).
 
 Cursor, GitHub Copilot, Windsurf, Cline, Gemini CLI, Zed and Aider rule files with the same ground rules live in [crossly-dev/crossly-ai-rules](https://github.com/crossly-dev/crossly-ai-rules); there is also a [Gemini CLI extension](https://github.com/crossly-dev/crossly-gemini) and a [Kiro power](https://github.com/crossly-dev/crossly-kiro). Each skill folder also works on its own: drop it into `.claude/skills/`, or upload the zip from a [release](https://github.com/crossly-dev/crossly-skills/releases) to claude.ai.
+
+## AI models used
+
+These skills are plain instructions; they call no model themselves. Some Crossly tools send part of a request to an AI model run by the AI provider set for the seller's account: Magic List (`magic_scan`, `magic_synthesize`, `listing_magic_fill`) and suggested replies (`inbox_ai_suggest`), plus the tools that read or draft listings (`import_listing_by_url`, `start_import`, `crosspost_listing`, `update_listing`). The provider is the seller's choice in Crossly settings, or the managing partner's for a partner-managed seller: OpenAI, Anthropic, Google, Groq, OpenRouter, xAI, Together AI or their own endpoint. With none set, no outside AI model is called. Each of these tools says what it sends.
 
 ## Develop
 

@@ -5,7 +5,7 @@ description: "Crosspost an item to several marketplaces (Poshmark, eBay, Mercari
 
 # Crosspost a listing with Crossly
 
-Crossposting is **asynchronous**. `crosspost_listing` saves the listing at once and queues one job per marketplace; Crossly's servers then publish through each marketplace's API, or through the seller's connected session where a marketplace has no API. You learn the outcome from the listing's `platformListings`, not from the create response.
+Crossposting is **asynchronous**. `crosspost_listing` saves the listing at once and queues one job per marketplace; Crossly's servers then publish to each marketplace through the seller's connected account. You learn the outcome from the listing's `platformListings`, not from the create response.
 
 Scopes: `inventory:read` / `inventory:write` for the item, `listings:write` to crosspost, edit and delist, `listings:read` to poll, `accounts:read` to see connected marketplaces. Token and approvals: see **crossly:setup**.
 
