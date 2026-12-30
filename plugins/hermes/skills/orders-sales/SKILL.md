@@ -10,7 +10,7 @@ Every detected sale creates two sibling records:
 - an **order**: the fulfilment view. Buyer, address, line items, tracking, status. You act on it.
 - a **sale**: the accounting view. Sale price, platform fee, cost of goods, net profit, how it was detected. Read-only.
 
-Scopes: `orders:read` for orders, `sales:read` for sales, `analytics:read` for totals, `orders:write` to submit tracking, refund or mark shipped. Token and approvals: see **crossly:setup**.
+Scopes: `orders:read` for orders, `sales:read` for sales, `analytics:read` for totals, `orders:write` to submit tracking, buy a label or mark shipped, `orders:refund` to refund. Token and approvals: see **crossly:setup**.
 
 ## Orders
 
@@ -23,16 +23,16 @@ What an order carries:
 
 - Money in **dollars**: `salePrice`, `platformFee`, `taxCollected`, `shippingCharged`, plus `feeSource` (`exact` = what the marketplace charged, or `estimated`).
 - `sku`, `quantity` and `lineItems[]` (`sku`, `variantId`, `quantity`, `unitPrice`, `total`, the marketplace listing id). A multi-item marketplace order is several Crossly orders sharing `platformOrderId`.
-- `buyerName`, `buyerAddress`, `buyerPhone`: on Poshmark, Mercari, Depop, Vinted and similar marketplaces the address arrives minutes after the sale. Do not ship or buy a label until it is present.
+- `buyerName`, `buyerAddress`, `buyerPhone`: on some marketplaces the address arrives minutes after the sale. Do not ship or buy a label until it is present.
 - `detailsPending: true`: the sale was recorded before its price and buyer loaded; money is null until then.
 
 ## Ship an order
 
 1. `get_order` and check the address is present.
-2. Either buy a label through Crossly (`order_rates` for discounted rates, then `order_label` with the chosen rate; this **charges the seller's shipping wallet**, so confirm the carrier, service and price with the user first), or take a tracking number the user already has.
+2. Either buy a label through Crossly (`order_rates` with the order `id` and `weightOz` for discounted rates, then `order_label` with the chosen `rateId`; this **charges the seller**, so confirm the carrier, service and price with the user first), or take a tracking number the user already has.
 3. For a label bought elsewhere: `submit_tracking` with `id` (Crossly's order id, not `platformOrderId`), `trackingNumber`, `carrier` (`usps`, `ups`, `fedex`, `dhl`), optionally `labelCost` in dollars, and a fresh `idempotencyKey`. It pushes tracking to the originating marketplace asynchronously and marks the order shipped. A label bought through Crossly submits its tracking automatically.
 
-Refunds (`issue_refund`) and cancellations move real money and notify the buyer: only on the user's explicit instruction, with the amount stated back to them, and always with an `idempotencyKey` (a retried refund without one can double-refund).
+Refunds (`refund_order` with `id`, `reason` and, for a partial refund, `amount`; the older `issue_refund` is deprecated) and cancellations (`cancel_order`) move real money and cannot be undone: only on the user's explicit instruction, with the amount stated back to them, and always with an `idempotencyKey` (the same key refunds once however often the call is retried).
 
 ## Sales and profit
 

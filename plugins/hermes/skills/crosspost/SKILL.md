@@ -1,21 +1,21 @@
 ---
 name: crosspost
-description: "Crosspost an item to several marketplaces (Poshmark, eBay, Mercari, Depop, Etsy, Grailed, Vinted, Whatnot, Shopify and more) with the Crossly MCP tools. Check connected accounts, create the inventory item, call crosspost_listing, read jobs / skipped / warnings, poll get_listing until each platform is live or failed, then update_listing or delist. Use when the user wants to list, crosspost, reprice, edit or take down Crossly listings."
+description: "Crosspost an item to several marketplaces with the Crossly MCP tools. Check connected accounts, create the inventory item, call crosspost_listing, read jobs / skipped / warnings, poll get_listing until each platform is live or failed, then update_listing or delist. Use when the user wants to list, crosspost, reprice, edit or take down Crossly listings."
 ---
 
 # Crosspost a listing with Crossly
 
-Crossposting is **asynchronous**. `crosspost_listing` saves the listing at once and queues one job per marketplace; Crossly's servers then publish to each marketplace through the seller's connected account. You learn the outcome from the listing's `platformListings`, not from the create response.
+Crossposting is **asynchronous**. `crosspost_listing` saves the listing at once and queues one job per marketplace; Crossly's servers then publish to each marketplace. You learn the outcome from the listing's `platformListings`, not from the create response.
 
 Scopes: `inventory:read` / `inventory:write` for the item, `listings:write` to crosspost, edit and delist, `listings:read` to poll, `accounts:read` to see connected marketplaces. Token and approvals: see **crossly:setup**.
 
-Every tool below is a write on the seller's real marketplace accounts unless it starts with `list_` or `get_`. Hermes asks before each one; before you call a write, tell the user exactly what it will do (which item, which marketplaces, which price).
+Every tool below is a write on the seller's real accounts unless it starts with `list_`, `get_` or `search_`. Hermes asks before each write; before you call one, tell the user exactly what it will do (which item, which marketplaces, which price).
 
 ## 1. Check what the seller has connected
 
-Call `list_platform_accounts`. Each row has `platform`, `username` and a connection `status` (`connected`, `needs_reauth`, `expired`). Only crosspost to `connected` platforms; a target that is not connected fails its own job while the others still run. Connecting a marketplace happens in the Crossly web app, not through the agent.
+Call `list_platform_accounts`. Each row has `platform`, `username` and a connection `status` (`connected`, `needs_reauth`, `expired`). Only crosspost to `connected` platforms; a target that is not connected fails its own job while the others still run. A marketplace that is missing or needs reconnecting is fixed by the seller in the Crossly app, not through the agent.
 
-Platform ids: `poshmark`, `mercari`, `depop`, `grailed`, `vinted`, `whatnot`, `vestiaire`, `offerup`, `facebook`, `ebay`, `etsy`, `shopify`, `amazon`, `walmart`, and `crossly` (the seller's own Crossly store).
+Use each row's `platform` value as the platform id in the calls below. `crossly` is the seller's own Crossly store.
 
 ## 2. Create the inventory item first
 
@@ -29,7 +29,6 @@ Link every listing to an inventory item. Without one nothing decrements when it 
   "brand": "Levi's",
   "size": "32x32",
   "condition": "good",
-  "defaultPrice": 84,
   "images": ["https://cdn.example.com/jeans-1.jpg"],
   "weightLb": 2,
   "sku": "LEV-501-3232",
@@ -37,7 +36,7 @@ Link every listing to an inventory item. Without one nothing decrements when it 
 }
 ```
 
-Prices are **dollars** (`84`, not `8400`); fields ending in `Cents` are integer cents. Images must be public HTTPS URLs; the first is the cover. To find an existing item instead, use `list_inventory` with `search` or `sku`.
+The item carries no asking price: price and description belong to the listing (step 3). Prices are **dollars** (`84`, not `8400`); fields ending in `Cents` are integer cents. Images must be public HTTPS URLs; the first is the cover. To find an existing item instead, use `list_inventory` with `search` or `sku`.
 
 Alternatively, pass `createInventoryItem: true` to `crosspost_listing` with no `inventoryItemId` and the item is created from `data`.
 
@@ -48,7 +47,7 @@ Alternatively, pass `createInventoryItem: true` to `crosspost_listing` with no `
 ```json
 {
   "inventoryItemId": "<uuid from step 2>",
-  "platforms": ["poshmark", "mercari", "depop", "ebay"],
+  "platforms": ["<platform id>", "<another platform id>"],
   "data": {
     "title": "Vintage Levi's 501 Selvedge, 32x32",
     "description": "1990s Big E redline, hemmed to 32.",
@@ -56,7 +55,7 @@ Alternatively, pass `createInventoryItem: true` to `crosspost_listing` with no `
     "tags": ["denim", "vintage"],
     "weightLb": 2
   },
-  "overrides": { "ebay": { "conditionId": "3000" } },
+  "overrides": { "<platform id>": { "brand": "Levi's" } },
   "clientReferenceId": "LEV-501-3232",
   "idempotencyKey": "<fresh uuid>"
 }
@@ -88,13 +87,13 @@ Report per platform: the live URL for each `active` row, the error for each `fai
 
 ## Package weight
 
-A weight (`weightLb` / `weightOz` in `data` or on the inventory item) is required when a shipping label is priced from the package: `whatnot` and `vinted` always, `crossly` and `ebay` on a calculated shipping policy, `mercari` and `depop` for their prepaid shipping. Without it that platform lands in `skipped` with `weight_required`.
+A weight (`weightLb` / `weightOz` in `data` or on the inventory item) is required wherever the shipping label is priced from the package, which depends on the marketplace and its shipping settings. Without it that platform lands in `skipped` with `weight_required`: add the weight and crosspost again.
 
 ## Rules
 
 - Always pass a fresh `idempotencyKey` on create, update and delist, and reuse the same key when retrying the same action.
 - Go through Crossly for anything Crossly listed; editing it directly on a marketplace breaks the sale cascade.
 - Listing rows return `price` as a decimal string (`"84.00"`).
-- Image caps are per platform (Poshmark 16, Depop 4, eBay 24); extra images are dropped from the end.
+- Image caps differ per platform; extra images are dropped from the end.
 
 Docs: https://crossly.net/docs/mcp-agent · https://crossly.net/docs/api-listings
