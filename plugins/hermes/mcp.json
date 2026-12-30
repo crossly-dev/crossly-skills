@@ -4,7 +4,7 @@
     "crossly": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@crossly/mcp@0.3.21"],
+      "args": ["-y", "@crossly/mcp@0.3.21", "--toolsets=directory"],
       "env": {
         "CROSSLY_PAT": "${CROSSLY_PAT}"
       }

@@ -1,6 +1,6 @@
 ---
 name: orders-sales
-description: "Read and act on Crossly orders and sales across every marketplace with the Crossly MCP tools. Find what needs shipping with list_orders, read buyer address and money fields with get_order, submit tracking, review sales with list_sales and totals with get_analytics_summary. Use for fulfilment, shipping, refunds, revenue and profit questions on Crossly."
+description: "Read and act on Crossly orders and sales across every marketplace with the Crossly MCP tools. Find what needs shipping with list_orders, read buyer address and money fields with get_order, submit tracking, review sales with list_sales and totals with get_analytics_summary. Use for fulfilment, shipping, cancellations, revenue and profit questions on Crossly."
 ---
 
 # Crossly orders and sales
@@ -10,7 +10,7 @@ Every detected sale creates two sibling records:
 - an **order**: the fulfilment view. Buyer, address, line items, tracking, status. You act on it.
 - a **sale**: the accounting view. Sale price, platform fee, cost of goods, net profit, how it was detected. Read-only.
 
-Scopes: `orders:read` for orders, `sales:read` for sales, `analytics:read` for totals, `orders:write` to submit tracking, buy a label or mark shipped, `orders:refund` to refund. Token and approvals: see **crossly:setup**.
+Scopes: `orders:read` for orders, `sales:read` for sales, `analytics:read` for totals, `orders:write` to submit tracking or cancel, plus `orders:refund` where a cancel refunds the buyer. Token and approvals: see **crossly:setup**.
 
 ## Orders
 
@@ -29,15 +29,17 @@ What an order carries:
 ## Ship an order
 
 1. `get_order` and check the address is present.
-2. Either buy a label through Crossly (`order_rates` with the order `id` and `weightOz` for discounted rates, then `order_label` with the chosen `rateId`; this **charges the seller**, so confirm the carrier, service and price with the user first), or take a tracking number the user already has.
-3. For a label bought elsewhere: `submit_tracking` with `id` (Crossly's order id, not `platformOrderId`), `trackingNumber`, `carrier` (`usps`, `ups`, `fedex`, `dhl`), optionally `labelCost` in dollars, and a fresh `idempotencyKey`. It pushes tracking to the originating marketplace asynchronously and marks the order shipped. A label bought through Crossly submits its tracking automatically.
+2. Get a tracking number from the user: the label is bought outside this plugin (in the Crossly app or from a carrier).
+3. `submit_tracking` with `id` (Crossly's order id, not `platformOrderId`), `trackingNumber`, `carrier` (`usps`, `ups`, `fedex`, `dhl`), optionally `labelCost` in dollars, and a fresh `idempotencyKey`. It pushes tracking to the originating marketplace asynchronously and marks the order shipped.
 
-Refunds (`refund_order` with `id`, `reason` and, for a partial refund, `amount`; the older `issue_refund` is deprecated) and cancellations (`cancel_order`) move real money and cannot be undone: only on the user's explicit instruction, with the amount stated back to them, and always with an `idempotencyKey` (the same key refunds once however often the call is retried).
+Buying a label through the agent needs `order_rates` and `order_label`, and a refund needs `refund_order`. None of the three is in the plugin's default set: they are in the `orders` toolset, which the user adds (see **crossly:setup**). Do not call them unless they are listed.
+
+Cancellations (`cancel_order`, after `check_cancel_eligibility` for a valid reason; `respond_cancel_request` for a buyer's request) are usually irreversible and, on Crossly's own marketplace, refund the buyer: only on the user's explicit instruction, stated back to them first, and always with an `idempotencyKey`.
 
 ## Sales and profit
 
 - `list_sales` (`page`, `limit`): one row per item sold, newest first, with `salePrice`, `platformFee`, `shippingCost`, `costOfGoods`, `netProfit` (decimal strings, dollars), `platform`, `detectedAt`.
-- For totals use `get_analytics_summary` with `days` (default 30, max 365) instead of adding up pages: it returns sales count, revenue (net of refunds) and fees in dollars, plus `netSalesCents`, `feesCents` and `netProfitCents` in cents. `get_analytics_dashboard` adds trends and top items.
+- For totals use `get_analytics_summary` with `days` (default 30, max 365) instead of adding up pages: it returns sales count, revenue (net of refunds) and fees in dollars, plus `netSalesCents`, `feesCents` and `netProfitCents` in cents. `get_analytics_overview` adds deltas against a comparison period, trends and top items.
 
 Pages shift while new sales arrive; for "what changed since" questions prefer `list_orders` over walking `list_sales`.
 

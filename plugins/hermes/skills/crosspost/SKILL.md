@@ -83,7 +83,7 @@ Report per platform: the live URL for each `active` row, the error for each `fai
 - **Update**: `update_listing` with `id`, `changes` (sparse, for example `{ "price": 78 }`) and optionally `platforms` (omit to update everywhere it is live). Each platform gets a job; poll as above.
 - **Delist**: `delist` with `id`, optionally `platforms`. Without `platforms` it ends the listing on **every** marketplace: confirm that with the user first. You never need to delist after a sale; the sale cascade delists the other copies itself.
 - **Find listings**: `list_listings` with `platform`, `status`, `sku` or `updatedSince` (ISO 8601).
-- **Many listings**: prefer the bulk tools (`bulk_create_listings`, `bulk_delist_listings`, `bulk_relist_listings`) over a loop of single calls; on a Free plan writes are limited per minute.
+- **Many listings**: `drop_listing_prices` and `relist_stale_listings` take a list of listing ids (call them with `preview: true` first and tell the user the outcome before the real run). For anything else, call the single tools one listing at a time; on a Free plan writes are limited per minute. The bulk create and delist tools are not in the plugin's default set: they are in the `listings` toolset, which the user adds (see **crossly:setup**).
 
 ## Package weight
 
